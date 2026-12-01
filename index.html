@@ -7,7 +7,78 @@
     <title>Document</title>
 </head>
 <body>
-    
+    <div class="input-container" style="display: none;">
+        <div class="images">
+            <button id="back">Back</button>
+            <div id="close-thing">
+                <img src="image.png" alt="">
+            </div>
+        </div>
+        <div class="input-top">
+            <div class="name-container">
+                 <label for="">Name</label>
+                <input type="text" placeholder="Ex: Running" id="name">
+            </div>
+           <div class="color-container">
+                <label for="">Color</label>
+                <input type="color" id="color">
+           </div>
+        </div>
+        <div class="units-container">
+            <label for="">Units</label>
+            <input type="text" placeholder="Ex: miles" id="units">
+        </div>
+        <div class="question-container">
+            <label for="">Question</label>
+            <input type="text" placeholder="How many miles did you run?" id="question">
+        </div>
+        <div class="target-container">
+            <label for="">Target</label>
+            <input type="text" placeholder="Ex: 3 miles" id="target">
+        </div>
+        <div class="submit-container">
+            <button>Submit</button>
+        </div>
+    </div>
+    <div class="type-container" style="display: none;">
+        <div class="upper">
+            <div id="habit-name">
+            </div>
+        <div id="close">
+            <img src="image.png" alt="">
+        </div>
+        </div>
+        <div class="types">
+            <div class="measurable-container">
+                <button id="measurable">Measurable</button>
+            </div>
+            <div class="boolean-container">
+                <button id="boolean">Yes or No</button>
+            </div>
+        </div>
+    </div>
+    <div class="Name">
+        <P>Habit Tracker</P>
+    </div>  
+    <div class="main">
+        <div class="left">
+            <button id="create">Create</button>
+        </div>
+        <div class="right">
+            <div class="todo">
+                <p>To Do</p>
+                <div class="todoTasks"></div>
+            </div>
+            <div class="progress">
+                 <p>In Progress</p>
+                <div class="progressTasks"></div>
+            </div>
+            <div class="done"> 
+                <p>Done</p>
+                <div class="doneTasks"></div>
+            </div>
+        </div>
+    </div>
     <script src="script.js"></script>
 </body>
 </html>

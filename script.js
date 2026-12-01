@@ -1,0 +1,274 @@
+const type_container=document.querySelector(".type-container")
+const input_container=document.querySelector(".input-container");
+const units_container=document.querySelector(".units-container");
+const target_container=document.querySelector(".target-container");
+let habits=JSON.parse(localStorage.getItem('habits')) || []
+const todo=document.querySelector(".todoTasks")
+const progress=document.querySelector(".progressTasks")
+const done=document.querySelector(".doneTasks")
+const habit_name_container=document.getElementById("habit-name")
+const habit_name=document.createElement("p")
+habit_name_container.appendChild(habit_name)
+const question_asked=document.createElement("p")
+type_container.appendChild(question_asked)
+const progress_input_container=document.createElement("div")
+const progress_input=document.createElement("input")
+const submit=document.createElement("button")
+progress_input_container.appendChild(progress_input)
+progress_input_container.appendChild(submit)
+progress_input_container.className="progress_input_container"
+
+const yesorno_container=document.createElement("div")
+yesorno_container.className='yesorno_container'
+const yes_button=document.createElement("button")
+const no_button=document.createElement("button")
+yes_button.innerHTML='Yes'
+no_button.innerHTML="no"
+
+yesorno_container.appendChild(yes_button)
+yesorno_container.appendChild(no_button)
+
+let type="";
+
+//Get details
+function getDetails(named){
+    for(let i=0;i<habits.length;i++){
+        if(habits[i].name===named){
+            return habits[i].question
+        }
+    }
+}
+//Setting the text color 
+function getContrastColor(hexColor) {
+
+  let hex = hexColor.replace('#', '');
+  
+  // Parse RGB
+  let r = parseInt(hex.substring(0, 2), 16) / 255;
+  let g = parseInt(hex.substring(2, 4), 16) / 255;
+  let b = parseInt(hex.substring(4, 6), 16) / 255;
+
+  // Gamma correction
+  r = r <= 0.03928 ? r / 12.92 : Math.pow((r + 0.055) / 1.055, 2.4);
+  g = g <= 0.03928 ? g / 12.92 : Math.pow((g + 0.055) / 1.055, 2.4);
+  b = b <= 0.03928 ? b / 12.92 : Math.pow((b + 0.055) / 1.055, 2.4);
+
+  // Calculate luminance
+  let luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+
+  // Return black for light backgrounds, white for dark
+  return luminance > 0.179 ? '#000000' : '#FFFFFF';
+}   
+
+console.log(habits)
+if(habits.length>0){
+    for(let i=0;i<habits.length;i++){
+            const current_habit=document.createElement("button")
+            current_habit.innerHTML=`${habits[i].name}`
+            current_habit.style.backgroundColor=`${habits[i].color}`
+            current_habit.style.color=`${getContrastColor(habits[i].color)}`
+            console.log(habits[i].type)
+            current_habit.className=`${habits[i].type}`
+            current_habit.id=`${habits[i].type}`
+            console.log("done...")
+            current_habit.className=`Habits`
+            todo.appendChild(current_habit)
+        }
+}
+//Taking the type of the habit (create button)
+document.getElementById("create").addEventListener('click',()=>{
+    type_container.style.display="";
+    document.querySelector(".measurable-container").style.display="";
+    document.querySelector(".boolean-container").style.display="";
+  
+})
+
+//Close button for types 
+document.getElementById("close").addEventListener('click',
+    ()=>{
+        type="";
+        type_container.style.display="none";
+    }
+)
+document.getElementById('close-thing').addEventListener('click',
+    ()=>{
+        type="";
+        input_container.style.display="none";
+        type_container.style.display="none";
+    }
+)
+//Back button
+document.getElementById('back').addEventListener("click",
+    ()=>{
+        type="";
+        input_container.style.display="none";
+        type_container.style.display="";  
+    }
+)
+//Measurable Habit
+document.getElementById("measurable").addEventListener("click",
+    ()=>{
+        type="measurable"
+        type_container.display="none";
+        target_container.style.display="";
+        units_container.style.display="";
+        input_container.style.display='';
+    }
+)
+
+//Boolean 
+document.getElementById("boolean").addEventListener("click",
+    ()=>{
+        type="boolean"
+        units_container.style.display="none";
+        target_container.style.display="none";
+        input_container.style.display="";
+    }
+)
+//Submit button for habits 
+document.querySelector(".submit-container").addEventListener("click",
+    ()=>{
+        const name=document.getElementById("name")
+        const question=document.getElementById("question")
+        const color=document.getElementById("color")
+
+        // const answer=document.getElementById("answer").value
+        if(type==="measurable")
+        {
+            const target=document.getElementById("target")
+            const units=document.getElementById("units")
+            
+            if(name.value === "" || question.value === "" || target.value === "" || units.value === ""){
+                console.log('hello')
+                alert("require to fil all the details")
+                return;
+            }
+            
+            console.log(name.value,question.value,target.value,units.value)
+            let obj={
+                type:"measurable",
+                name:name.value,
+                color:color.value,
+                question:question.value,
+                target:target.value,
+                units:units.value,
+                answer:null
+            }
+            habits.push(obj)
+            localStorage.setItem('habits',JSON.stringify(habits))
+            console.log(obj)
+            
+            //Resettting 
+            name.value="";
+            question.value="";
+
+
+        }
+        else if(type ==="boolean"){
+            if(name.value === "" || question.value === ""){
+                console.log("hello")
+                alert("require to fil all the details")
+                return;
+            }
+            let obj={
+                type:"boolean",
+                name:name.value,
+                question:question.value,
+                color:color.value,
+                answer:null
+            }
+            habits.push(obj)
+            localStorage.setItem('habits',JSON.stringify(habits))
+            console.log(name.value,question.value);
+            console.log(habits)
+        }
+        
+        // Displaying the habits
+        if(localStorage.getItem('habits')){
+             document.querySelectorAll(".Habits").forEach(habits=>{
+                  habits.remove();
+                }
+             )
+        }
+        for(let i=0;i<habits.length;i++){
+            const current_habit=document.createElement("button")
+            current_habit.innerHTML=`${habits[i].name}`
+            current_habit.style.backgroundColor=`${habits[i].color}`
+            current_habit.style.color=`${getContrastColor(habits[i].color)}`
+            console.log(habits[i].type)
+            current_habit.id=`${habits[i].type}`
+            current_habit.className=`Habits`
+            todo.appendChild(current_habit)
+        }
+        input_container.style.display="none";
+        type_container.display="none";
+
+    }
+)
+
+const habitt=document.querySelectorAll(".Habits")
+//Habit updates 
+habitt.forEach(habit=>{
+    habit.addEventListener('click',
+        (e)=>{
+            console.log(e.currentTarget.id)
+            console.log(e.currentTarget.innerHTML,"name")
+            const habit_named=`${e.currentTarget.innerHTML}`
+            const type=e.currentTarget.id
+            //revealing the container
+            type_container.style.display="";
+            document.querySelector(".measurable-container").style.display="none";
+            document.querySelector(".boolean-container").style.display="none";
+
+            //Habit name
+            console.log("hi")
+            habit_name.innerHTML=`${e.currentTarget.innerHTML}`
+            console.log(e.currentTarget.innerHTML)
+            habit_name.id=`${e.currentTarget.innerHTML}`
+            console.log(type)
+            //progress
+            
+            //Question 
+            question_asked.innerHTML=`${getDetails(`${e.currentTarget.innerHTML}`)}`
+            if(type==="measurable"){
+                type_container.appendChild(progress_input_container)
+                submit.innerHTML="submit"
+                submit.addEventListener('click',()=>{
+                    console.log(progress_input.value)
+                    for(let i=0;i<habits.length;i++){
+                        if(habits[i].name===`${habit_named}`){
+                            habits[i].answer=progress_input.value + " " + habits[i].units
+                            localStorage.setItem('habits',JSON.stringify(habits))
+                        }
+                    }
+                    type_container.style.display='none';
+                })
+            }
+            else{
+                type_container.appendChild(yesorno_container)
+                yes_button.addEventListener('click',()=>{
+                   for(let i=0;i<habits.length;i++){
+                        if(habits[i].name===`${habit_named}`){
+                            habits[i].answer="yes"
+                            localStorage.setItem('habits',JSON.stringify(habits))
+                        }
+                    }
+                    type_container.style.display='none';
+ 
+                })
+                no_button.addEventListener('click',()=>{
+                    for(let i=0;i<habits.length;i++){
+                        if(habits[i].name===`${habit_named}`){
+                            habits[i].answer="no"
+                            localStorage.setItem('habits',JSON.stringify(habits))
+                        }
+                    } 
+                    type_container.style.display='none';
+                })
+
+            }
+            console.log("hi")
+        
+        }
+    )
+})
