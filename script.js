@@ -9,8 +9,11 @@ const done=document.querySelector(".doneTasks")
 const habit_name_container=document.getElementById("habit-name")
 const habit_name=document.createElement("p")
 habit_name_container.appendChild(habit_name)
+habit_name_container.className="habit_name"
+const question_asked_container=document.createElement("div")
 const question_asked=document.createElement("p")
-type_container.appendChild(question_asked)
+question_asked_container.className="question_asked"
+question_asked_container.appendChild(question_asked)
 const progress_input_container=document.createElement("div")
 const progress_input=document.createElement("input")
 const submit=document.createElement("button")
@@ -27,6 +30,25 @@ no_button.innerHTML="no"
 
 yesorno_container.appendChild(yes_button)
 yesorno_container.appendChild(no_button)
+
+
+
+// if(habits.length>=1){
+//     const dropzone=document.querySelector("dropzone")
+//     const dragbox=document.querySelector("dragbox")
+// dragbox.addEventListener('dragstart',function(e){
+//     e.dataTransfer.setData("habited",e.target.id)
+// });
+// dropzone.addEventListener("dragover",function(e){
+//     e.preventDefault();
+// })
+// dropzone.addEventListener("drop",function(e){
+//     e.preventDefault();
+//     const draggedId=e.dataTransfer.getData("habited")
+//     const draggedElement=document.getElementById(draggedId)
+//     dropzone.appendChild(draggedElement)
+// })
+// }
 
 let type="";
 
@@ -71,16 +93,18 @@ if(habits.length>0){
             current_habit.className=`${habits[i].type}`
             current_habit.id=`${habits[i].type}`
             console.log("done...")
-            current_habit.className=`Habits`
+            current_habit.className=`Habits dragbox`
             todo.appendChild(current_habit)
         }
 }
 //Taking the type of the habit (create button)
 document.getElementById("create").addEventListener('click',()=>{
     type_container.style.display="";
-    document.querySelector(".measurable-container").style.display="";
-    document.querySelector(".boolean-container").style.display="";
-  
+    habit_name_container.style.display="none";
+    question_asked_container.style.display="none";
+    yesorno_container.style.display="none";
+    document.querySelector(".types").style.display="";
+    
 })
 
 //Close button for types 
@@ -109,7 +133,7 @@ document.getElementById('back').addEventListener("click",
 document.getElementById("measurable").addEventListener("click",
     ()=>{
         type="measurable"
-        type_container.display="none";
+        // type_container.style.display="none";
         target_container.style.display="";
         units_container.style.display="";
         input_container.style.display='';
@@ -125,6 +149,8 @@ document.getElementById("boolean").addEventListener("click",
         input_container.style.display="";
     }
 )
+
+//creation submit
 //Submit button for habits 
 document.querySelector(".submit-container").addEventListener("click",
     ()=>{
@@ -182,59 +208,61 @@ document.querySelector(".submit-container").addEventListener("click",
             console.log(name.value,question.value);
             console.log(habits)
         }
+
         
-        // Displaying the habits
-        if(localStorage.getItem('habits')){
-             document.querySelectorAll(".Habits").forEach(habits=>{
-                  habits.remove();
-                }
-             )
-        }
-        for(let i=0;i<habits.length;i++){
+        
+        //Displaying the habits
+        // if(localStorage.getItem('habits')){
+        //      document.querySelectorAll(".Habits").forEach(habits=>{
+        //           habits.remove();
+        //         }
+        //      )
+        // }
             const current_habit=document.createElement("button")
-            current_habit.innerHTML=`${habits[i].name}`
-            current_habit.style.backgroundColor=`${habits[i].color}`
-            current_habit.style.color=`${getContrastColor(habits[i].color)}`
-            console.log(habits[i].type)
-            current_habit.id=`${habits[i].type}`
-            current_habit.className=`Habits`
+            current_habit.innerHTML=`${habits[habits.length-1].name}`
+            current_habit.style.backgroundColor=`${habits[habits.length-1].color}`
+            current_habit.style.color=`${getContrastColor(habits[habits.length-1].color)}`
+            console.log(habits[habits.length-1].type)
+            current_habit.dataset.type=`${habits[habits.length-1]}`
+            current_habit.className=`Habits dragbox`
             todo.appendChild(current_habit)
-        }
+        
         input_container.style.display="none";
         type_container.display="none";
 
     }
 )
 
-const habitt=document.querySelectorAll(".Habits")
 //Habit updates 
-habitt.forEach(habit=>{
-    habit.addEventListener('click',
+
+todo.addEventListener('click',
         (e)=>{
-            console.log(e.currentTarget.id)
-            console.log(e.currentTarget.innerHTML,"name")
-            const habit_named=`${e.currentTarget.innerHTML}`
-            const type=e.currentTarget.id
+            if(!e.target.classList.contains("Habits")) return;
+            console.log(e.target.id,"1")
+            console.log(e.target.innerHTML,"name")
+            const habit_named=`${e.target.innerHTML}`
+            const type=e.target.dataset.type
             //revealing the container
             type_container.style.display="";
-            document.querySelector(".measurable-container").style.display="none";
-            document.querySelector(".boolean-container").style.display="none";
+            habit_name_container.style.display="";
+            question_asked_container.style.display="";
+            document.querySelector(".types").style.display="none";
 
             //Habit name
             console.log("hi")
-            habit_name.innerHTML=`${e.currentTarget.innerHTML}`
-            console.log(e.currentTarget.innerHTML)
-            habit_name.id=`${e.currentTarget.innerHTML}`
-            console.log(type)
+            habit_name.innerHTML=`${e.target.innerHTML}`
+            console.log(e.target.innerHTML)
+            habit_name.id=`${e.target.innerHTML}`
             //progress
             
             //Question 
-            question_asked.innerHTML=`${getDetails(`${e.currentTarget.innerHTML}`)}`
+            question_asked.innerHTML=`${getDetails(`${e.target.innerHTML}`)}`
+            type_container.appendChild(question_asked_container)
             if(type==="measurable"){
                 type_container.appendChild(progress_input_container)
                 submit.innerHTML="submit"
                 submit.addEventListener('click',()=>{
-                    console.log(progress_input.value)
+                    console.log(progress_input.value,"4")
                     for(let i=0;i<habits.length;i++){
                         if(habits[i].name===`${habit_named}`){
                             habits[i].answer=progress_input.value + " " + habits[i].units
@@ -245,6 +273,7 @@ habitt.forEach(habit=>{
                 })
             }
             else{
+                yesorno_container.style.display="";
                 type_container.appendChild(yesorno_container)
                 yes_button.addEventListener('click',()=>{
                    for(let i=0;i<habits.length;i++){
@@ -271,4 +300,3 @@ habitt.forEach(habit=>{
         
         }
     )
-})
