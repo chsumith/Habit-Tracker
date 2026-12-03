@@ -7,6 +7,9 @@ let habits=JSON.parse(localStorage.getItem('habits')) || []
 const todo=document.querySelector(".todoTasks")
 const progress=document.querySelector(".progressTasks")
 const done=document.querySelector(".doneTasks")
+todo.dataset.pos="todo"
+progress.dataset.pos="progress"
+done.dataset.pos="done"
 const habit_name_container=document.getElementById("habit-name")
 const habit_name=document.createElement("p")
 habit_name_container.appendChild(habit_name)
@@ -52,8 +55,21 @@ right.addEventListener("dragstart", function(e) {
         e.preventDefault();
 
         if (!draggableHabit) return;
-
+        
         column.appendChild(draggableHabit);
+        console.log("location",e.target.dataset.pos)
+        console.log("previous",draggableHabit.pos)
+        draggableHabit.pos=e.target.dataset.pos;
+        const habits_name=draggableHabit.innerHTML
+        console.log(habits_name)
+        for(let i=0;i<habits.length;i++){
+            if(habits_name === habits[i].name){
+                habits[i].pos=e.target.dataset.pos;
+                console.log(habits[i].pos,"changed");
+                localStorage.setItem("habits",JSON.stringify(habits));
+            }
+        }
+        console.log("now",draggableHabit.pos)
         draggableHabit = null;
     });
 
@@ -102,12 +118,25 @@ if(habits.length>0){
             current_habit.draggable=true;
             current_habit.style.backgroundColor=`${habits[i].color}`
             current_habit.style.color=`${getContrastColor(habits[i].color)}`
-            console.log(habits[i].type)
             current_habit.className=`${habits[i].type}`
-            current_habit.id=`${habits[i].type}`
-            console.log("done...")
+            current_habit.type=`${habits[i].type}`
+            current_habit.pos=`${habits[i].pos}`
             current_habit.className=`Habits dragbox`
-            todo.appendChild(current_habit)
+            if(current_habit.pos==="todo")
+            {
+                todo.appendChild(current_habit)
+            }
+            else if(current_habit.pos==="progress")
+            {
+                progress.appendChild(current_habit)
+
+            }
+            else if(current_habit.pos==="done"){
+                done.appendChild(current_habit)
+            }
+            else{
+                todo.appendChild(current_habit)
+            }
         }
 }
 //Taking the type of the habit (create button)
@@ -210,6 +239,7 @@ document.querySelector(".submit-container").addEventListener("click",
                 return;
             }
             let obj={
+                pos:"todo",
                 type:"boolean",
                 name:name.value,
                 question:question.value,
