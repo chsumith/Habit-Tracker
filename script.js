@@ -273,7 +273,7 @@ document.querySelector(".submit-container").addEventListener("click",
 
 //Habit updates 
 
-todo.addEventListener('click',
+right.addEventListener('click',
         (e)=>{
             if(!e.target.classList.contains("Habits")) return;
             console.log(e.target.id,"1")
