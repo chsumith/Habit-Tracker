@@ -1,3 +1,4 @@
+let draggableHabit=null;
 const type_container=document.querySelector(".type-container")
 const input_container=document.querySelector(".input-container");
 const units_container=document.querySelector(".units-container");
@@ -31,24 +32,35 @@ no_button.innerHTML="no"
 yesorno_container.appendChild(yes_button)
 yesorno_container.appendChild(no_button)
 
+for(let i=0;i<habits.length;i++){
+    console.log(habits[i])
+}
+const right = document.querySelector(".right");
+
+right.addEventListener("dragstart", function(e) {
+    if (!e.target.classList.contains("Habits")) return;
+    draggableHabit = e.target;
+});
+
+[todo, progress, done].forEach(column => {
+
+    column.addEventListener("dragover", function(e) {
+        e.preventDefault();
+    });
+
+    column.addEventListener("drop", function(e) {
+        e.preventDefault();
+
+        if (!draggableHabit) return;
+
+        column.appendChild(draggableHabit);
+        draggableHabit = null;
+    });
+
+});
 
 
-// if(habits.length>=1){
-//     const dropzone=document.querySelector("dropzone")
-//     const dragbox=document.querySelector("dragbox")
-// dragbox.addEventListener('dragstart',function(e){
-//     e.dataTransfer.setData("habited",e.target.id)
-// });
-// dropzone.addEventListener("dragover",function(e){
-//     e.preventDefault();
-// })
-// dropzone.addEventListener("drop",function(e){
-//     e.preventDefault();
-//     const draggedId=e.dataTransfer.getData("habited")
-//     const draggedElement=document.getElementById(draggedId)
-//     dropzone.appendChild(draggedElement)
-// })
-// }
+
 
 let type="";
 
@@ -87,6 +99,7 @@ if(habits.length>0){
     for(let i=0;i<habits.length;i++){
             const current_habit=document.createElement("button")
             current_habit.innerHTML=`${habits[i].name}`
+            current_habit.draggable=true;
             current_habit.style.backgroundColor=`${habits[i].color}`
             current_habit.style.color=`${getContrastColor(habits[i].color)}`
             console.log(habits[i].type)
@@ -209,21 +222,13 @@ document.querySelector(".submit-container").addEventListener("click",
             console.log(habits)
         }
 
-        
-        
-        //Displaying the habits
-        // if(localStorage.getItem('habits')){
-        //      document.querySelectorAll(".Habits").forEach(habits=>{
-        //           habits.remove();
-        //         }
-        //      )
-        // }
             const current_habit=document.createElement("button")
+            current_habit.draggable=true;
             current_habit.innerHTML=`${habits[habits.length-1].name}`
             current_habit.style.backgroundColor=`${habits[habits.length-1].color}`
             current_habit.style.color=`${getContrastColor(habits[habits.length-1].color)}`
             console.log(habits[habits.length-1].type)
-            current_habit.dataset.type=`${habits[habits.length-1]}`
+            current_habit.dataset.type=`${habits[habits.length-1].type}`
             current_habit.className=`Habits dragbox`
             todo.appendChild(current_habit)
         
