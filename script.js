@@ -145,6 +145,7 @@ document.getElementById("create").addEventListener('click',()=>{
     habit_name_container.style.display="none";
     question_asked_container.style.display="none";
     yesorno_container.style.display="none";
+    progress_input_container.style.display="none";
     document.querySelector(".types").style.display="";
     
 })
@@ -175,7 +176,7 @@ document.getElementById('back').addEventListener("click",
 document.getElementById("measurable").addEventListener("click",
     ()=>{
         type="measurable"
-        // type_container.style.display="none";
+        type_container.style.display="none";
         target_container.style.display="";
         units_container.style.display="";
         input_container.style.display='';
@@ -199,7 +200,8 @@ document.querySelector(".submit-container").addEventListener("click",
         const name=document.getElementById("name")
         const question=document.getElementById("question")
         const color=document.getElementById("color")
-
+        progress_input_container.style.display="none";
+        yesorno_container.style.display="none";
         // const answer=document.getElementById("answer").value
         if(type==="measurable")
         {
@@ -239,6 +241,7 @@ document.querySelector(".submit-container").addEventListener("click",
                 return;
             }
             let obj={
+                progress:0,
                 pos:"todo",
                 type:"boolean",
                 name:name.value,
@@ -293,21 +296,35 @@ todo.addEventListener('click',
             //Question 
             question_asked.innerHTML=`${getDetails(`${e.target.innerHTML}`)}`
             type_container.appendChild(question_asked_container)
-            if(type==="measurable"){
+            console.log(e.target.type,"type")
+            console.log(e.target.dataset.type,"type")
+            console.log(e.target)
+            let typed=""
+            for(let i=0;i<habits.length;i++){
+                if(habits[i].name===habit_named){
+                    typed=habits[i].type;
+                }
+            }
+            if(typed==="measurable"){
+                yesorno_container.style.display="none";
+                progress_input_container.style.display="";
                 type_container.appendChild(progress_input_container)
                 submit.innerHTML="submit"
                 submit.addEventListener('click',()=>{
                     console.log(progress_input.value,"4")
+                    console.log(typeof(progress_input.value))
                     for(let i=0;i<habits.length;i++){
                         if(habits[i].name===`${habit_named}`){
                             habits[i].answer=progress_input.value + " " + habits[i].units
                             localStorage.setItem('habits',JSON.stringify(habits))
                         }
                     }
-                    type_container.style.display='none';
+                    progress_input_container.style.display="none";
+                    type_container.style.display="none"
                 })
             }
-            else{
+            else if(typed==="boolean"){
+                progress_input_container.style.display="none";
                 yesorno_container.style.display="";
                 type_container.appendChild(yesorno_container)
                 yes_button.addEventListener('click',()=>{
@@ -317,6 +334,7 @@ todo.addEventListener('click',
                             localStorage.setItem('habits',JSON.stringify(habits))
                         }
                     }
+                    yesorno_container.style.display="none";
                     type_container.style.display='none';
  
                 })
@@ -326,9 +344,12 @@ todo.addEventListener('click',
                             habits[i].answer="no"
                             localStorage.setItem('habits',JSON.stringify(habits))
                         }
-                    } 
+                    }
+                    yesorno_container.style.display="none";
                     type_container.style.display='none';
+
                 })
+
 
             }
             console.log("hi")
