@@ -44,7 +44,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: space-around;
-    gap:20px;
+    gap:15px;
     flex-direction: column;
     width: 42vh;
     padding: 20px;
@@ -70,29 +70,51 @@ body {
 }
 .tasks{
     display:flex;
-    justify-content: center;
+    align-items: center;
+    gap:20px;
+    padding:15px;
     border:2px solid var(--border);
     height:50vh;
     width: 37vh;
     border-radius: 5px;
 }
-.total_goals_container,.habits_left_progress_container{
+.total_goals_container{
     display: flex;
     flex-direction: column;
     gap:2px;
     border:2px solid var(--border);
-    padding:10px;
+    padding:8px;
     border-radius: 5px;
     width: 37vh;
 }
-.goals_percentage_container,.habits_progress_info_container{
+.habits_left_progress_container{
+    display: flex;
+    flex-direction: column;
+    gap:2px;
+    border:2px solid var(--border);
+    padding:8px;
+    border-radius: 5px;
+    width: 30vh;
+}
+.goals_percentage_container{
     display: flex;
     justify-content: space-between;
     width: 33vh;
 }
-.goals_progress_container,.habits_progress_bar_container{
+.habits_progress_info_container{
+    display: flex;
+    justify-content: space-between;
+    width: 25vh;
+}
+.goals_progress_container{
     height:4.5vh;
     width: 33.5vh;
+    border:2px solid var(--border);
+    border-radius: 3px;
+}
+.habits_progress_bar_container{
+    height:4.5vh;
+    width: 25.5vh;
     border:2px solid var(--border);
     border-radius: 3px;
 }
@@ -102,6 +124,11 @@ body {
 #goals_container,#habits_name {
     color:var(--text);
     font-weight: 550;
+}
+.tasks{
+    display: flex;
+    flex-direction: column;
+    overflow-y:auto;
 }
 .right {
     display: flex;
