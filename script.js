@@ -1,4 +1,5 @@
 let draggableHabit=null;
+
 const type_container=document.querySelector(".type-container")
 const input_container=document.querySelector(".input-container");
 const units_container=document.querySelector(".units-container");
@@ -35,6 +36,31 @@ no_button.innerHTML="no"
 yesorno_container.appendChild(yes_button)
 yesorno_container.appendChild(no_button)
 
+const tasks=document.querySelector(".tasks")
+const habits_progress_container=document.querySelector(".habits_progress_container")
+
+const habits_left_progress_container=document.createElement("div")
+habits_left_progress_container.className="habits_left_progress_container"
+const habits_name_container=document.createElement("div")
+const habits_name=document.createElement("p")
+habits_name.id="habits_name"
+habits_name_container.appendChild(habits_name)
+const habits_progress_info_container=document.createElement("div")
+habits_progress_info_container.className="habits_progress_info_container"
+const habits_progress_percentage=document.createElement("p")
+habits_progress_percentage.id="habits_progress_percentage"
+const habits_progress_number=document.createElement("p")
+habits_progress_number.id="habits_progress_number"
+const habits_progress_bar_container=document.createElement("div")
+habits_progress_bar_container.className="habits_progress_bar_container"
+const habits_progress_bar=document.createElement("div")
+habits_progress_bar.className="habits_progress_bar"
+habits_progress_bar_container.appendChild(habits_progress_bar)
+habits_progress_info_container.appendChild(habits_progress_percentage)
+habits_progress_info_container.appendChild(habits_progress_number)
+habits_left_progress_container.appendChild(habits_name_container)
+habits_left_progress_container.appendChild(habits_progress_info_container)
+habits_left_progress_container.appendChild(habits_progress_bar_container)
 for(let i=0;i<habits.length;i++){
     console.log(habits[i])
 }
@@ -75,7 +101,15 @@ right.addEventListener("dragstart", function(e) {
 
 });
 
-
+let total_todays_goals=habits.length;
+let completed_todays_goals=0;
+for(let i=0;i<habits.length;i++){
+    if(habits[i].progress>=100)
+        total_todays_goals++;
+    console.log(total_todays_goals);
+    const goals_numbers=document.getElementById("goals_numbers");
+    goals_numbers.innerHTML=`${completed_todays_goals}`+"/"+`${total_todays_goals}`
+}
 
 
 let type="";
@@ -216,6 +250,8 @@ document.querySelector(".submit-container").addEventListener("click",
             
             console.log(name.value,question.value,target.value,units.value)
             let obj={
+                progress:0,
+                pos:"todo",
                 type:"measurable",
                 name:name.value,
                 color:color.value,
@@ -241,7 +277,7 @@ document.querySelector(".submit-container").addEventListener("click",
                 return;
             }
             let obj={
-                progress:0,
+                progress:0.5,
                 pos:"todo",
                 type:"boolean",
                 name:name.value,
@@ -264,9 +300,12 @@ document.querySelector(".submit-container").addEventListener("click",
             current_habit.dataset.type=`${habits[habits.length-1].type}`
             current_habit.className=`Habits dragbox`
             todo.appendChild(current_habit)
-        
+            //updating the total goals count every time a habit is created
+            total_todays_goals+=1;
+            goals_numbers.innerHTML=`${completed_todays_goals}`+"/"+`${total_todays_goals}`
+
         input_container.style.display="none";
-        type_container.display="none";
+        type_container.style.display="none";
 
     }
 )
@@ -316,9 +355,28 @@ right.addEventListener('click',
                     for(let i=0;i<habits.length;i++){
                         if(habits[i].name===`${habit_named}`){
                             habits[i].answer=progress_input.value + " " + habits[i].units
+                            console.log(progress_input.value,habits[i].target)
+                            habits[i].progress=Math.ceil((Number(progress_input.value)/Number(habits[i].target))*100)
+                            if(habits[i].progress>=100){
+                                habits_progress_bar.style.width="33.5vh"
+                                
+                            }
+                            else{
+                                let habits_progress_bar_width=((habits[i].progress)/100) * 33.5
+                                habits_progress_bar.style.width=`${habits_progress_bar_width}vh`
+                            }
+                            habits_progress_percentage.innerHTML=`${habits[i].progress}`+" % completed"
+                            habits_progress_number.innerHTML=`${progress_input.value}`+"/"+`${habits[i].target}`
+                            habits_progress_bar.style.backgroundColor="green"
+                            habits_progress_bar.style.color="green"
+                            habits_name.innerHTML=`${habits[i].name}`
+                            console.log(habits[i].progress)
                             localStorage.setItem('habits',JSON.stringify(habits))
+
+                            tasks.appendChild(habits_left_progress_container)
                         }
                     }
+                    
                     progress_input_container.style.display="none";
                     type_container.style.display="none"
                 })
