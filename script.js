@@ -37,8 +37,8 @@ yesorno_container.appendChild(yes_button)
 yesorno_container.appendChild(no_button)
 
 const tasks=document.querySelector(".tasks")
-
-
+const goals_progress_bar=document.getElementById("goals_progress_bar")
+const goals_progress_percentage=document.getElementById("goals_percentage")
 const right = document.querySelector(".right");
 
 right.addEventListener("dragstart", function(e) {
@@ -103,10 +103,11 @@ for(let i=0;i<habits.length;i++){
     habits_left_progress_container.appendChild(habits_name_container)
     habits_left_progress_container.appendChild(habits_progress_info_container)
     habits_left_progress_container.appendChild(habits_progress_bar_container)
+
     console.log(habits[i].progress,"progress")
     if(habits[i].progress>=100)
     {
-                total_todays_goals++;
+                completed_todays_goals++;
                 habits_progress_bar.style.width="25.5vh"
     }
     else if(habits[i].progress<100){
@@ -124,7 +125,17 @@ for(let i=0;i<habits.length;i++){
     habits_name.innerHTML=`${habits[i].name}`
     tasks.appendChild(habits_left_progress_container)
 }
-
+let goals_progress_percentage_number=(completed_todays_goals/total_todays_goals)*100
+goals_progress_percentage.innerHTML=`${goals_progress_percentage_number}`+ "% Completed"
+if(goals_progress_percentage_number==100){
+    console.log("hi")
+    goals_progress_bar.style.width="33vh";
+}
+let goals_progress_bar_width=(goals_progress_percentage_number/100)*33
+console.log(goals_progress_bar_width)
+goals_progress_bar.style.width=`${goals_progress_bar_width}vh`
+goals_progress_bar.style.height="4.1vh"
+goals_progress_bar.style.backgroundColor="green"
 
 let type="";
 
