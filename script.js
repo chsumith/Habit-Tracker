@@ -1,5 +1,5 @@
 let draggableHabit=null;
-
+let selectedHabit=null;
 const type_container=document.querySelector(".type-container")
 const input_container=document.querySelector(".input-container");
 const units_container=document.querySelector(".units-container");
@@ -392,14 +392,15 @@ document.querySelector(".submit-container").addEventListener("click",
 right.addEventListener('click',
         (e)=>{
             if(!e.target.classList.contains("Habits")) return;
-            
-            const habits_progress_bar=document.createElement("div")
-            habits_progress_bar.className="habits_progress_bar"
+            selectedHabit=e.target.innerHTML;
+            console.log(selectedHabit, "here");
+
             
             console.log(e.target.id,"1")
             console.log(e.target.innerHTML,"name")
             const habit_named=`${e.target.innerHTML}`
             const type=e.target.dataset.type
+            
             //revealing the container
             type_container.style.display="";
             habit_name_container.style.display="";
@@ -411,7 +412,6 @@ right.addEventListener('click',
             habit_name.innerHTML=`${e.target.innerHTML}`
             console.log(e.target.innerHTML)
             habit_name.id=`${e.target.innerHTML}`
-            //progress
             
             //Question 
             question_asked.innerHTML=`${getDetails(`${e.target.innerHTML}`)}`
@@ -419,53 +419,20 @@ right.addEventListener('click',
             console.log(e.target.type,"type")
             console.log(e.target.dataset.type,"type")
             console.log(e.target)
+            
             let typed=""
             for(let i=0;i<habits.length;i++){
                 if(habits[i].name===habit_named){
                     typed=habits[i].type;
                 }
             }
+            
             if(typed==="measurable"){
                 yesorno_container.style.display="none";
                 progress_input_container.style.display="";
                 type_container.appendChild(progress_input_container)
-                submit.innerHTML="submit"
-                submit.addEventListener('click',()=>{
-                    if(!Number(progress_input.value)){
-                        progress_input.value="";
-                        alert("only numeric input");
-                        return;
-                    } 
-                    console.log(progress_input.value,"4")
-                    for(let i=0;i<habits.length;i++){
-                        if(habits[i].name===`${habit_named}`){
-                            habits[i].answer=progress_input.value;
-                            console.log(progress_input.value,habits[i].target)
-                            habits[i].progress=Math.ceil((Number(progress_input.value)/Number(habits[i].target))*100)
-                            if(habits[i].progress>=100){
-                                habits_progress_bar.style.width="25.5vh"
-                                
-                            }
-                            else{
-                                let habits_progress_bar_width=((habits[i].progress)/100) * 25.5
-                                habits_progress_bar.style.width=`${habits_progress_bar_width}vh`
-                            }
-                            habits_progress_percentage.innerHTML=`${habits[i].progress}`+" % completed"
-                            habits_progress_number.innerHTML=`${progress_input.value}`+"/"+`${habits[i].target}`
-                            habits_progress_bar.style.backgroundColor="green"
-                            habits_name.innerHTML=`${habits[i].name}`
-                            console.log(habits[i].progress)
-                            localStorage.setItem('habits',JSON.stringify(habits))
-
-                        }
-                    }
-                    if(Number(progress_input.value)){
-                        progress_input.value=" ";
-                        progress_input_container.style.display="none";
-                        type_container.style.display="none"
-                    }
-                    
-                })
+                
+                
             }
             else if(typed==="boolean"){
                 progress_input_container.style.display="none";
@@ -475,6 +442,7 @@ right.addEventListener('click',
                    for(let i=0;i<habits.length;i++){
                         if(habits[i].name===`${habit_named}`){
                             habits[i].answer="yes"
+                            habits[i].progress=100;
                             localStorage.setItem('habits',JSON.stringify(habits))
                         }
                     }
@@ -500,3 +468,41 @@ right.addEventListener('click',
         
         }
     )
+submit.innerHTML="submit"
+submit.addEventListener("click",()=>{
+            const habits_progress_bar=document.createElement("div")
+            habits_progress_bar.className="habits_progress_bar"
+            
+            if(progress_input.value.trim()==="" || Number.isFinite(Number(progress_input.value))){
+                        progress_input.value="";
+                        alert("only numeric input");
+                        return;
+                    } 
+                    console.log(progress_input.value,"4")
+                    for(let i=0;i<habits.length;i++){
+                        if(habits[i].name===`${habit_named}`){
+                            habits[i].answer=Number(progress_input.value) ;
+                            console.log(progress_input.value,habits[i].target)
+                            habits[i].progress=Math.ceil((Number(progress_input.value)/Number(habits[i].target))*100)
+                            if(habits[i].progress>=100){
+                                habits_progress_bar.style.width="25.5vh"
+                                
+                            }
+                            else{
+                                let habits_progress_bar_width=((habits[i].progress)/100) * 25.5
+                                habits_progress_bar.style.width=`${habits_progress_bar_width}vh`
+                            }
+                            habits_progress_percentage.innerHTML=`${habits[i].progress}`+" % completed"
+                            habits_progress_number.innerHTML=`${progress_input.value}`+"/"+`${habits[i].target}`
+                            habits_progress_bar.style.backgroundColor="green"
+                            habits_name.innerHTML=`${habits[i].name}`
+                            console.log(habits[i].progress)
+                            localStorage.setItem('habits',JSON.stringify(habits))
+
+                        }
+                    }
+            progress_input.value=" ";
+            progress_input_container.style.display="none";
+            type_container.style.display="none"
+
+})
