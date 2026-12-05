@@ -76,8 +76,9 @@ right.addEventListener("dragstart", function(e) {
 
 });
 
-let total_todays_goals=habits.length;
+let total_todays_goals=habits.length || 0;
 let completed_todays_goals=0;
+let goals_progress_percentage_number=0;
 for(let i=0;i<habits.length;i++){
     const habits_progress_container=document.querySelector(".habits_progress_container")
 
@@ -125,7 +126,9 @@ for(let i=0;i<habits.length;i++){
     habits_name.innerHTML=`${habits[i].name}`
     tasks.appendChild(habits_left_progress_container)
 }
-let goals_progress_percentage_number=(completed_todays_goals/total_todays_goals)*100
+if(habits.length!=0)
+{
+goals_progress_percentage_number=Math.ceil((completed_todays_goals/total_todays_goals)*100)
 goals_progress_percentage.innerHTML=`${goals_progress_percentage_number}`+ "% Completed"
 if(goals_progress_percentage_number==100){
     console.log("hi")
@@ -136,6 +139,9 @@ console.log(goals_progress_bar_width)
 goals_progress_bar.style.width=`${goals_progress_bar_width}vh`
 goals_progress_bar.style.height="4.1vh"
 goals_progress_bar.style.backgroundColor="green"
+
+}
+
 
 let type="";
 
@@ -256,90 +262,7 @@ document.getElementById("boolean").addEventListener("click",
 //Submit button for habits 
 document.querySelector(".submit-container").addEventListener("click",
     ()=>{
-        const name=document.getElementById("name")
-        const question=document.getElementById("question")
-        const color=document.getElementById("color")
-        progress_input_container.style.display="none";
-        yesorno_container.style.display="none";
-        // const answer=document.getElementById("answer").value
-        if(type==="measurable")
-        {
-            const target=document.getElementById("target")
-            const units=document.getElementById("units")
-            
-            if(name.value === "" || question.value === "" || target.value === "" || units.value === ""){
-                console.log('hello')
-                alert("require to fil all the details")
-                return;
-            }
-            
-            console.log(name.value,question.value,target.value,units.value)
-            let obj={
-                progress:0,
-                pos:"todo",
-                type:"measurable",
-                name:name.value,
-                color:color.value,
-                question:question.value,
-                target:target.value,
-                units:units.value,
-                answer:0
-            }
-            habits.push(obj)
-            localStorage.setItem('habits',JSON.stringify(habits))
-            console.log(obj)
-            
-            //Resettting 
-            name.value="";
-            question.value="";
-
-
-        }
-        else if(type ==="boolean"){
-            if(name.value === "" || question.value === ""){
-                console.log("hello")
-                alert("require to fil all the details")
-                return;
-            }
-            let obj={
-                progress:0.5,
-                pos:"todo",
-                type:"boolean",
-                name:name.value,
-                question:question.value,
-                color:color.value,
-                answer:0
-            }
-            habits.push(obj)
-            localStorage.setItem('habits',JSON.stringify(habits))
-            console.log(name.value,question.value);
-            console.log(habits)
-        }
-
-            const current_habit=document.createElement("button")
-            current_habit.draggable=true;
-            current_habit.innerHTML=`${habits[habits.length-1].name}`
-            current_habit.style.backgroundColor=`${habits[habits.length-1].color}`
-            current_habit.style.color=`${getContrastColor(habits[habits.length-1].color)}`
-            console.log(habits[habits.length-1].type)
-            current_habit.dataset.type=`${habits[habits.length-1].type}`
-            current_habit.className=`Habits dragbox`
-            todo.appendChild(current_habit)
-            //updating the total goals count every time a habit is created
-            total_todays_goals+=1;
-            goals_numbers.innerHTML=`${completed_todays_goals}`+"/"+`${total_todays_goals}`
-
-        input_container.style.display="none";
-        type_container.style.display="none";
-
-    }
-)
-
-//Habit updates 
-
-right.addEventListener('click',
-        (e)=>{
-            if(!e.target.classList.contains("Habits")) return;
+            //creating the left side habits container
             const habits_progress_container=document.querySelector(".habits_progress_container")
 
             const habits_left_progress_container=document.createElement("div")
@@ -364,6 +287,114 @@ right.addEventListener('click',
             habits_left_progress_container.appendChild(habits_name_container)
             habits_left_progress_container.appendChild(habits_progress_info_container)
             habits_left_progress_container.appendChild(habits_progress_bar_container)
+
+            const name=document.getElementById("name")
+            const question=document.getElementById("question")
+            const color=document.getElementById("color")
+            progress_input_container.style.display="none";
+            yesorno_container.style.display="none";
+            
+            // const answer=document.getElementById("answer").value
+            if(type==="measurable")
+            {
+                const target=document.getElementById("target")
+                const units=document.getElementById("units")
+
+                if(name.value === "" || question.value === "" || target.value === "" || units.value === ""){
+                    console.log('hello')
+                    alert("require to fil all the details")
+                    return;
+                }
+                if(!Number(target.value)){
+                    alert("It should be a number");
+                    name.value="";
+                    question.value="";
+                    target.value="";
+                    units.value="";
+                    return;
+                }
+            
+            console.log(name.value,question.value,target.value,units.value)
+            let obj={
+                progress:0,
+                pos:"todo",
+                type:"measurable",
+                name:name.value,
+                color:color.value,
+                question:question.value,
+                target:target.value,
+                units:units.value,
+                answer:0
+            }
+            habits.push(obj)
+            localStorage.setItem('habits',JSON.stringify(habits))
+            console.log(obj)
+            habits_progress_number.innerHTML="0/"+`${obj.target}`
+            
+            //Resettting 
+            name.value="";
+            question.value="";
+            target.value="";
+            units.value="";
+
+
+            }
+        else if(type ==="boolean"){
+            if(name.value === "" || question.value === ""){
+                console.log("hello")
+                alert("require to fil all the details")
+                return;
+            }
+            let obj={
+                progress:0,
+                pos:"todo",
+                type:"boolean",
+                name:name.value,
+                question:question.value,
+                color:color.value,
+                answer:0
+            }
+            habits.push(obj)
+            localStorage.setItem('habits',JSON.stringify(habits))
+            //remove the habits_progress_number 
+            habits_progress_info_container.remove(habits_progress_number)
+            console.log(name.value,question.value);
+            console.log(habits)
+        }
+
+            const current_habit=document.createElement("button")
+            current_habit.draggable=true;
+            current_habit.innerHTML=`${habits[habits.length-1].name}`
+            current_habit.style.backgroundColor=`${habits[habits.length-1].color}`
+            current_habit.style.color=`${getContrastColor(habits[habits.length-1].color)}`
+            console.log(habits[habits.length-1].type)
+            current_habit.dataset.type=`${habits[habits.length-1].type}`
+            current_habit.className=`Habits dragbox`
+            todo.appendChild(current_habit)
+            //updating the total goals count every time a habit is created
+            total_todays_goals+=1;
+            goals_numbers.innerHTML=`${completed_todays_goals}`+"/"+`${total_todays_goals}`
+
+            //default information for the left side 
+            habits_name.innerHTML=`${habits[habits.length-1].name}`
+            habits_progress_percentage.innerHTML="0% Completed"
+            
+        
+        tasks.appendChild(habits_left_progress_container)
+        input_container.style.display="none";
+        type_container.style.display="none";
+
+    }
+)
+
+//Habit updates 
+
+right.addEventListener('click',
+        (e)=>{
+            if(!e.target.classList.contains("Habits")) return;
+            
+            const habits_progress_bar=document.createElement("div")
+            habits_progress_bar.className="habits_progress_bar"
             
             console.log(e.target.id,"1")
             console.log(e.target.innerHTML,"name")
@@ -400,8 +431,12 @@ right.addEventListener('click',
                 type_container.appendChild(progress_input_container)
                 submit.innerHTML="submit"
                 submit.addEventListener('click',()=>{
+                    if(!Number(progress_input.value)){
+                        progress_input.value="";
+                        alert("only numeric input");
+                        return;
+                    } 
                     console.log(progress_input.value,"4")
-                    console.log(typeof(progress_input.value))
                     for(let i=0;i<habits.length;i++){
                         if(habits[i].name===`${habit_named}`){
                             habits[i].answer=progress_input.value;
@@ -418,17 +453,18 @@ right.addEventListener('click',
                             habits_progress_percentage.innerHTML=`${habits[i].progress}`+" % completed"
                             habits_progress_number.innerHTML=`${progress_input.value}`+"/"+`${habits[i].target}`
                             habits_progress_bar.style.backgroundColor="green"
-                            habits_progress_bar.style.color="green"
                             habits_name.innerHTML=`${habits[i].name}`
                             console.log(habits[i].progress)
                             localStorage.setItem('habits',JSON.stringify(habits))
 
-                            tasks.appendChild(habits_left_progress_container)
                         }
                     }
+                    if(Number(progress_input.value)){
+                        progress_input.value=" ";
+                        progress_input_container.style.display="none";
+                        type_container.style.display="none"
+                    }
                     
-                    progress_input_container.style.display="none";
-                    type_container.style.display="none"
                 })
             }
             else if(typed==="boolean"){
