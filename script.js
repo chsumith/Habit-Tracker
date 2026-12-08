@@ -407,6 +407,17 @@ document.querySelector(".submit-container").addEventListener("click",
             habits_name.innerHTML=`${habits[habits.length-1].name}`
             habits_progress_percentage.innerHTML="0% Completed"
             
+        goals_progress_percentage_number=Math.ceil((completed_todays_goals/total_todays_goals)*100)
+        goals_progress_percentage.innerHTML=`${goals_progress_percentage_number}`+ "% Completed"
+        if(goals_progress_percentage_number==100){
+            console.log("hi")
+            goals_progress_bar.style.width="33vh";
+        }
+        let goals_progress_bar_width=(goals_progress_percentage_number/100)*33
+        console.log(goals_progress_bar_width)
+        goals_progress_bar.style.width=`${goals_progress_bar_width}vh`
+        goals_progress_bar.style.height="4.1vh"
+        goals_progress_bar.style.backgroundColor="green"
         
         tasks.appendChild(habits_left_progress_container)
         input_container.style.display="none";
@@ -484,8 +495,21 @@ yes_button.addEventListener('click',()=>{
                             done.appendChild(selectedHabit)
                             habits[i].pos="done"
                             localStorage.setItem('habits',JSON.stringify(habits))
+                            completed_todays_goals++;
                         }
                     }
+                    goals_progress_percentage_number=Math.ceil((completed_todays_goals/total_todays_goals)*100)
+                    goals_progress_percentage.innerHTML=`${goals_progress_percentage_number}`+ "% Completed"
+                    if(goals_progress_percentage_number==100){
+                        console.log("hi")
+                        goals_progress_bar.style.width="33vh";
+                    }
+                    let goals_progress_bar_width=(goals_progress_percentage_number/100)*33
+                    console.log(goals_progress_bar_width)
+                    goals_progress_bar.style.width=`${goals_progress_bar_width}vh`
+                    goals_progress_bar.style.height="4.1vh"
+                    goals_progress_bar.style.backgroundColor="green"
+
                     yesorno_container.style.display="none";
                     type_container.style.display='none';
  
@@ -502,6 +526,18 @@ no_button.addEventListener('click',()=>{
 
                         }
                     }
+                    goals_progress_percentage_number=Math.ceil((completed_todays_goals/total_todays_goals)*100)
+                    goals_progress_percentage.innerHTML=`${goals_progress_percentage_number}`+ "% Completed"
+                    if(goals_progress_percentage_number==100){
+                        console.log("hi")
+                        goals_progress_bar.style.width="33vh";
+                    }
+                    let goals_progress_bar_width=(goals_progress_percentage_number/100)*33
+                    console.log(goals_progress_bar_width)
+                    goals_progress_bar.style.width=`${goals_progress_bar_width}vh`
+                    goals_progress_bar.style.height="4.1vh"
+                    goals_progress_bar.style.backgroundColor="green"
+
                     yesorno_container.style.display="none";
                     type_container.style.display='none';
 
@@ -524,6 +560,7 @@ submit.addEventListener("click",()=>{
                             console.log(progress_input.value,habits[i].target)
                             habits[i].progress=Math.ceil((Number(progress_input.value)/Number(habits[i].target))*100)
                             if(habits[i].progress>=100){
+                                completed_todays_goals++;
                                 habits_progress_bar.style.width="25.5vh"
                                 done.appendChild(selectedHabit)
                                 habits[i].pos="done"
@@ -537,11 +574,23 @@ submit.addEventListener("click",()=>{
                             habits_progress_percentage.innerHTML=`${habits[i].progress}`+" % completed"
                             habits_progress_number.innerHTML=`${habits[i].answer}`+"/"+`${habits[i].target}`
                             habits_progress_bar.style.backgroundColor="green"
-                            console.log(habits[i].progress)
+                            console.log(habits[i].answer,"answer")
                             localStorage.setItem('habits',JSON.stringify(habits))
 
                         }
                     }
+            goals_progress_percentage_number=Math.ceil((completed_todays_goals/total_todays_goals)*100)
+            goals_progress_percentage.innerHTML=`${goals_progress_percentage_number}`+ "% Completed"
+            if(goals_progress_percentage_number==100){
+                console.log("hi")
+                goals_progress_bar.style.width="33vh";
+            }
+            let goals_progress_bar_width=(goals_progress_percentage_number/100)*33
+            console.log(goals_progress_bar_width)
+            goals_progress_bar.style.width=`${goals_progress_bar_width}vh`
+            goals_progress_bar.style.height="4.1vh"
+            goals_progress_bar.style.backgroundColor="green"
+
             progress_input.value=" ";
             progress_input_container.style.display="none";
             type_container.style.display="none"
