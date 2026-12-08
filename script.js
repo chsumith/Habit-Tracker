@@ -106,7 +106,15 @@ for(let i=0;i<habits.length;i++){
     habits_left_progress_container.appendChild(habits_name_container)
     habits_left_progress_container.appendChild(habits_progress_info_container)
     habits_left_progress_container.appendChild(habits_progress_bar_container)
-
+    if(habits[i].type==="measurable"){
+            habits_progress_number.id=`${habits[i].name}_progress_number`
+            habits_progress_bar.id=`${habits[i].name}_progress_bar`
+            habits_progress_percentage.id=`${habits[i].name}_progress_percentage`
+    }
+    else{
+        habits_progress_bar.id=`${habits[i].name}_progress_bar`
+        habits_progress_percentage.id=`${habits[i].name}_progress_percentage` 
+    }
     console.log(habits[i].progress,"progress")
     if(habits[i].progress>=100)
     {   
@@ -331,6 +339,7 @@ document.querySelector(".submit-container").addEventListener("click",
             console.log(name.value,question.value,target.value,units.value)
             let obj={
                 progress:0,
+                answer:0,
                 pos:"todo",
                 type:"measurable",
                 name:name.value,
@@ -349,7 +358,11 @@ document.querySelector(".submit-container").addEventListener("click",
             question.value="";
             target.value="";
             units.value="";
-
+            
+            //Adding unique IDs 
+            habits_progress_number.id=`${obj.name}_progress`
+            habits_progress_bar.id=`${obj.name}_progress_bar`
+            habits_progress_percentage.id=`${obj.name}_progress_percentage`
 
             }
         else if(type ==="boolean"){
@@ -368,7 +381,11 @@ document.querySelector(".submit-container").addEventListener("click",
             }
             habits.push(obj)
             localStorage.setItem('habits',JSON.stringify(habits))
-            //remove the habits_progress_number 
+            
+            //adding unique IDs 
+            habits_progress_bar.id=`${obj.name}_progress_bar`
+            habits_progress_percentage.id=`${obj.name}_progress_percentage` 
+            
             console.log(name.value,question.value);
             console.log(habits)
         }
@@ -403,9 +420,8 @@ document.querySelector(".submit-container").addEventListener("click",
 right.addEventListener('click',
         (e)=>{
             if(!e.target.classList.contains("Habits")) return;
-            selectedHabit=e.target.innerHTML;
+            selectedHabit=e.target;
             console.log(selectedHabit, "here");
-
             
             console.log(e.target.id,"1")
             console.log(e.target.innerHTML,"name")
@@ -446,30 +462,40 @@ right.addEventListener('click',
                 
             }
             else if(typed==="boolean"){
-                const habits_progress_bar=document.querySelector(".habits_progress_bar")
-                const habits_progress_percentage=document.getElementById("habits_progress_percentage")
                 progress_input_container.style.display="none";
                 yesorno_container.style.display="";
                 type_container.appendChild(yesorno_container)
-                yes_button.addEventListener('click',()=>{
-                    
-                   for(let i=0;i<habits.length;i++){
-                        if(habits[i].name===selectedHabit){
+                }
+        
+        }
+    )
+
+yes_button.addEventListener('click',()=>{
+                    const current_habits=selectedHabit.innerHTML
+                    const habits_progress_bar=document.getElementById(`${current_habits}_progress_bar`)
+                    const habits_progress_percentage=document.getElementById(`${current_habits}_progress_percentage`)
+
+                    for(let i=0;i<habits.length;i++){
+                        if(habits[i].name===`${selectedHabit.innerHTML}`){
                             habits[i].progress=100;
                             habits_progress_bar.style.width="25.5vh"
-                            habits_progress_percentage.innerHTML=`${habits[i].progress}`+" % completed"
+                            habits_progress_percentage.innerHTML="100% completed"
                             habits_progress_bar.style.backgroundColor="green"
+                            done.appendChild(selectedHabit)
+                            habits[i].pos="done"
                             localStorage.setItem('habits',JSON.stringify(habits))
-
                         }
                     }
                     yesorno_container.style.display="none";
                     type_container.style.display='none';
  
                 })
-                no_button.addEventListener('click',()=>{
+no_button.addEventListener('click',()=>{
+                    const current_habits=selectedHabit.innerHTML
+                    const habits_progress_bar=document.getElementById(`${current_habits}_progress_bar`)
+                    const habits_progress_percentage=document.getElementById(`${current_habits}_progress_percentage`)
                     for(let i=0;i<habits.length;i++){
-                        if(habits[i].name===selectedHabit){
+                        if(habits[i].name===`${selectedHabit.innerHTML}`){
                             habits_progress_bar.style.width="0vh"
                             habits_progress_percentage.innerHTML=`${habits[i].progress}`+" % completed"
                             localStorage.setItem('habits',JSON.stringify(habits))
@@ -481,37 +507,36 @@ right.addEventListener('click',
 
                 })
 
-
-            }
-            console.log("hi")
-        
-        }
-    )
 submit.innerHTML="submit"
 submit.addEventListener("click",()=>{
-            const habits_progress_bar=document.querySelector(".habits_progress_bar")
-            const habits_progress_percentage=document.getElementById("habits_progress_percentage")
-            const habits_progress_number=document.getElementById("habits_progress_number")
+            const current_habits=selectedHabit.innerHTML
+            const habits_progress_bar=document.getElementById(`${current_habits}_progress_bar`)
+            const habits_progress_percentage=document.getElementById(`${current_habits}_progress_percentage`)
+            const habits_progress_number=document.getElementById(`${current_habits}_progress_number`)
             if(progress_input.value.trim()==="" || !Number.isFinite(Number(progress_input.value))){
                         progress_input.value="";
                         alert("only numeric input");
                         return;
                     } 
                     for(let i=0;i<habits.length;i++){
-                        if(habits[i].name===selectedHabit){
+                        if(habits[i].name===selectedHabit.innerHTML){
+                            habits[i].answer=progress_input.value
                             console.log(progress_input.value,habits[i].target)
                             habits[i].progress=Math.ceil((Number(progress_input.value)/Number(habits[i].target))*100)
                             if(habits[i].progress>=100){
                                 habits_progress_bar.style.width="25.5vh"
+                                done.appendChild(selectedHabit)
+                                habits[i].pos="done"
                             }
                             else{
                                 let habits_progress_bar_width=((habits[i].progress)/100) * 25.5
                                 habits_progress_bar.style.width=`${habits_progress_bar_width}vh`
+                                progress.appendChild(selectedHabit)
+                                habits[i].pos="progress"
                             }
                             habits_progress_percentage.innerHTML=`${habits[i].progress}`+" % completed"
-                            habits_progress_number.innerHTML=`${progress_input.value}`+"/"+`${habits[i].target}`
+                            habits_progress_number.innerHTML=`${habits[i].answer}`+"/"+`${habits[i].target}`
                             habits_progress_bar.style.backgroundColor="green"
-                            habits_name.innerHTML=`${habits[i].name}`
                             console.log(habits[i].progress)
                             localStorage.setItem('habits',JSON.stringify(habits))
 
