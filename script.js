@@ -134,7 +134,7 @@ for(let i=0;i<habits.length;i++){
     console.log(total_todays_goals);
     if(habits[i].type=="measurable"){
             
-            habits_progress_number.innerHTML=`${habits[i].progress}`+"/"+`${habits[i].target}`
+            habits_progress_number.innerHTML=`${habits[i].answer}`+"/"+`${habits[i].target}`
 
     }
     const goals_numbers=document.getElementById("goals_numbers");
@@ -316,6 +316,20 @@ document.querySelector(".submit-container").addEventListener("click",
             const color=document.getElementById("color")
             progress_input_container.style.display="none";
             yesorno_container.style.display="none";
+            for(let i=0;i<habits.length;i++){
+                    if(name.value===habits[i].name){
+                        alert("Name already exists...No Duplicates..!!")
+                        name.value="";
+                        if(type==="measurable")
+                        {
+                            target.value="";
+                            units.value="";
+                        }
+                        question.value="";
+
+                        return;
+                    }
+            }
             
             if(type==="measurable")
             {
@@ -418,7 +432,7 @@ document.querySelector(".submit-container").addEventListener("click",
         goals_progress_bar.style.width=`${goals_progress_bar_width}vh`
         goals_progress_bar.style.height="4.1vh"
         goals_progress_bar.style.backgroundColor="green"
-        
+
         tasks.appendChild(habits_left_progress_container)
         input_container.style.display="none";
         type_container.style.display="none";
