@@ -100,27 +100,39 @@ for(let i=0;i<habits.length;i++){
     habits_progress_bar.className="habits_progress_bar"
     habits_progress_bar_container.appendChild(habits_progress_bar)
     habits_progress_info_container.appendChild(habits_progress_percentage)
-    habits_progress_info_container.appendChild(habits_progress_number)
+    if(habits[i].type==="measurable"){
+            habits_progress_info_container.appendChild(habits_progress_number)
+    }
     habits_left_progress_container.appendChild(habits_name_container)
     habits_left_progress_container.appendChild(habits_progress_info_container)
     habits_left_progress_container.appendChild(habits_progress_bar_container)
 
     console.log(habits[i].progress,"progress")
     if(habits[i].progress>=100)
-    {
+    {   
+                console.log(habits[i].name,"100")
                 completed_todays_goals++;
                 habits_progress_bar.style.width="25.5vh"
     }
     else if(habits[i].progress<100){
-        let habits_progress_bar_width=((habits[i].progress)/100) * 25.5
-        habits_progress_bar.style.width=`${habits_progress_bar_width}vh`
+        if(habits[i].type==="measurable"){
+                    let habits_progress_bar_width=((habits[i].progress)/100) * 25.5
+                    habits_progress_bar.style.width=`${habits_progress_bar_width}vh`
+        }
+        else if(habits[i].type==="boolean"){
+                habits_progress_bar.style.width="0vh"
+        }
     }
     console.log(total_todays_goals);
+    if(habits[i].type=="measurable"){
+            
+            habits_progress_number.innerHTML=`${habits[i].progress}`+"/"+`${habits[i].target}`
+
+    }
     const goals_numbers=document.getElementById("goals_numbers");
     goals_numbers.innerHTML=`${completed_todays_goals}`+"/"+`${total_todays_goals}`
-    
+    console.log(habits[i].progress,habits[i].name)
     habits_progress_percentage.innerHTML=`${habits[i].progress}`+" % completed"
-    habits_progress_number.innerHTML=`${habits[i].answer}`+"/"+`${habits[i].target}`
     habits_progress_bar.style.backgroundColor="green"
     habits_progress_bar.style.color="green"
     habits_name.innerHTML=`${habits[i].name}`
@@ -283,7 +295,10 @@ document.querySelector(".submit-container").addEventListener("click",
             habits_progress_bar.className="habits_progress_bar"
             habits_progress_bar_container.appendChild(habits_progress_bar)
             habits_progress_info_container.appendChild(habits_progress_percentage)
-            habits_progress_info_container.appendChild(habits_progress_number)
+            if(type==="measurable"){
+                    habits_progress_info_container.appendChild(habits_progress_number)
+
+            }
             habits_left_progress_container.appendChild(habits_name_container)
             habits_left_progress_container.appendChild(habits_progress_info_container)
             habits_left_progress_container.appendChild(habits_progress_bar_container)
@@ -294,7 +309,6 @@ document.querySelector(".submit-container").addEventListener("click",
             progress_input_container.style.display="none";
             yesorno_container.style.display="none";
             
-            // const answer=document.getElementById("answer").value
             if(type==="measurable")
             {
                 const target=document.getElementById("target")
@@ -323,8 +337,7 @@ document.querySelector(".submit-container").addEventListener("click",
                 color:color.value,
                 question:question.value,
                 target:target.value,
-                units:units.value,
-                answer:0
+                units:units.value
             }
             habits.push(obj)
             localStorage.setItem('habits',JSON.stringify(habits))
@@ -351,13 +364,11 @@ document.querySelector(".submit-container").addEventListener("click",
                 type:"boolean",
                 name:name.value,
                 question:question.value,
-                color:color.value,
-                answer:0
+                color:color.value
             }
             habits.push(obj)
             localStorage.setItem('habits',JSON.stringify(habits))
             //remove the habits_progress_number 
-            habits_progress_info_container.remove(habits_progress_number)
             console.log(name.value,question.value);
             console.log(habits)
         }
@@ -435,15 +446,21 @@ right.addEventListener('click',
                 
             }
             else if(typed==="boolean"){
+                const habits_progress_bar=document.querySelector(".habits_progress_bar")
+                const habits_progress_percentage=document.getElementById("habits_progress_percentage")
                 progress_input_container.style.display="none";
                 yesorno_container.style.display="";
                 type_container.appendChild(yesorno_container)
                 yes_button.addEventListener('click',()=>{
+                    
                    for(let i=0;i<habits.length;i++){
-                        if(habits[i].name===`${habit_named}`){
-                            habits[i].answer="yes"
+                        if(habits[i].name===selectedHabit){
                             habits[i].progress=100;
+                            habits_progress_bar.style.width="25.5vh"
+                            habits_progress_percentage.innerHTML=`${habits[i].progress}`+" % completed"
+                            habits_progress_bar.style.backgroundColor="green"
                             localStorage.setItem('habits',JSON.stringify(habits))
+
                         }
                     }
                     yesorno_container.style.display="none";
@@ -452,9 +469,11 @@ right.addEventListener('click',
                 })
                 no_button.addEventListener('click',()=>{
                     for(let i=0;i<habits.length;i++){
-                        if(habits[i].name===`${habit_named}`){
-                            habits[i].answer="no"
+                        if(habits[i].name===selectedHabit){
+                            habits_progress_bar.style.width="0vh"
+                            habits_progress_percentage.innerHTML=`${habits[i].progress}`+" % completed"
                             localStorage.setItem('habits',JSON.stringify(habits))
+
                         }
                     }
                     yesorno_container.style.display="none";
@@ -470,23 +489,20 @@ right.addEventListener('click',
     )
 submit.innerHTML="submit"
 submit.addEventListener("click",()=>{
-            const habits_progress_bar=document.createElement("div")
-            habits_progress_bar.className="habits_progress_bar"
-            
-            if(progress_input.value.trim()==="" || Number.isFinite(Number(progress_input.value))){
+            const habits_progress_bar=document.querySelector(".habits_progress_bar")
+            const habits_progress_percentage=document.getElementById("habits_progress_percentage")
+            const habits_progress_number=document.getElementById("habits_progress_number")
+            if(progress_input.value.trim()==="" || !Number.isFinite(Number(progress_input.value))){
                         progress_input.value="";
                         alert("only numeric input");
                         return;
                     } 
-                    console.log(progress_input.value,"4")
                     for(let i=0;i<habits.length;i++){
-                        if(habits[i].name===`${habit_named}`){
-                            habits[i].answer=Number(progress_input.value) ;
+                        if(habits[i].name===selectedHabit){
                             console.log(progress_input.value,habits[i].target)
                             habits[i].progress=Math.ceil((Number(progress_input.value)/Number(habits[i].target))*100)
                             if(habits[i].progress>=100){
                                 habits_progress_bar.style.width="25.5vh"
-                                
                             }
                             else{
                                 let habits_progress_bar_width=((habits[i].progress)/100) * 25.5
