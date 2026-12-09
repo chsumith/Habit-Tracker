@@ -62,7 +62,20 @@ body {
     border: none;
     transition: 0.2s;
 }
-
+.delete{
+    height:20px;
+    margin-right:10px;
+}
+.delete:hover{
+    cursor: pointer;
+}
+.current_habit_container{
+    background-color: black;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
 .left button:hover {
     background-color: #4f46e5;
     transform: scale3d(1.1, 1.1, 1.1);
@@ -345,6 +358,7 @@ body {
 
 .Habits{
     flex-shrink: 0;
+    width: 250px;
     border:none;
     height:40px;
     border-radius: 4px;

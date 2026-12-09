@@ -42,7 +42,7 @@ const goals_progress_percentage=document.getElementById("goals_percentage")
 const right = document.querySelector(".right");
 
 right.addEventListener("dragstart", function(e) {
-    if (!e.target.classList.contains("Habits")) return;
+    if (!e.target.classList.contains("current_habit_container")) return;
     draggableHabit = e.target;
 });
 
@@ -61,8 +61,9 @@ right.addEventListener("dragstart", function(e) {
         console.log("location",e.target.dataset.pos)
         console.log("previous",draggableHabit.pos)
         draggableHabit.pos=e.target.dataset.pos;
-        const habits_name=draggableHabit.innerHTML
-        console.log(habits_name)
+        const habits_name_id=draggableHabit.id
+        const habits_name=habits_name_id.replace("_habit_container","");
+        console.log(habits_name,"name")
         for(let i=0;i<habits.length;i++){
             if(habits_name === habits[i].name){
                 habits[i].pos=e.target.dataset.pos;
@@ -76,14 +77,17 @@ right.addEventListener("dragstart", function(e) {
 
 });
 
+
+
 let total_todays_goals=habits.length || 0;
 let completed_todays_goals=0;
 let goals_progress_percentage_number=0;
 for(let i=0;i<habits.length;i++){
     const habits_progress_container=document.querySelector(".habits_progress_container")
-
+    
     const habits_left_progress_container=document.createElement("div")
     habits_left_progress_container.className="habits_left_progress_container"
+    habits_left_progress_container.id=`${habits[i].name}_left_progress_container`
     const habits_name_container=document.createElement("div")
     const habits_name=document.createElement("p")
     habits_name.id="habits_name"
@@ -198,32 +202,45 @@ function getContrastColor(hexColor) {
 console.log(habits)
 if(habits.length>0){
     for(let i=0;i<habits.length;i++){
+            const current_habit_container=document.createElement("div")
+            current_habit_container.className="current_habit_container dragbox"
+            current_habit_container.id=`${habits[i].name}_habit_container`
             const current_habit=document.createElement("button")
             current_habit.innerHTML=`${habits[i].name}`
-            current_habit.draggable=true;
+            current_habit_container.draggable=true;
             current_habit.style.backgroundColor=`${habits[i].color}`
             current_habit.style.color=`${getContrastColor(habits[i].color)}`
             current_habit.className=`${habits[i].type}`
             current_habit.type=`${habits[i].type}`
             current_habit.pos=`${habits[i].pos}`
-            current_habit.className=`Habits dragbox`
+            current_habit.className=`Habits`
+
+            const del=document.createElement("img")
+            del.src="./Pi7_bin.png"
+            del.className="delete"
+            del.id=`${habits[i].name}_delete`
+
+            current_habit_container.appendChild(current_habit)
+            current_habit_container.appendChild(del)
+
             if(current_habit.pos==="todo")
             {
-                todo.appendChild(current_habit)
+                todo.appendChild(current_habit_container)
             }
             else if(current_habit.pos==="progress")
             {
-                progress.appendChild(current_habit)
+                progress.appendChild(current_habit_container)
 
             }
             else if(current_habit.pos==="done"){
-                done.appendChild(current_habit)
+                done.appendChild(current_habit_container)
             }
             else{
-                todo.appendChild(current_habit)
+                todo.appendChild(current_habit_container)
             }
         }
 }
+
 //Taking the type of the habit (create button)
 document.getElementById("create").addEventListener('click',()=>{
     type_container.style.display="";
@@ -287,6 +304,7 @@ document.querySelector(".submit-container").addEventListener("click",
 
             const habits_left_progress_container=document.createElement("div")
             habits_left_progress_container.className="habits_left_progress_container"
+
             const habits_name_container=document.createElement("div")
             const habits_name=document.createElement("p")
             habits_name.id="habits_name"
@@ -378,6 +396,7 @@ document.querySelector(".submit-container").addEventListener("click",
             habits_progress_bar.id=`${obj.name}_progress_bar`
             habits_progress_percentage.id=`${obj.name}_progress_percentage`
 
+
             }
         else if(type ==="boolean"){
             if(name.value === "" || question.value === ""){
@@ -403,16 +422,29 @@ document.querySelector(".submit-container").addEventListener("click",
             console.log(name.value,question.value);
             console.log(habits)
         }
-
+            const current_habit_container=document.createElement("div")
+            current_habit_container.className="current_habit_container dragbox"
+            current_habit_container.id=`${habits[habits.length-1].name}_habit_container`
             const current_habit=document.createElement("button")
-            current_habit.draggable=true;
+            current_habit_container.draggable=true;
             current_habit.innerHTML=`${habits[habits.length-1].name}`
             current_habit.style.backgroundColor=`${habits[habits.length-1].color}`
             current_habit.style.color=`${getContrastColor(habits[habits.length-1].color)}`
             console.log(habits[habits.length-1].type)
             current_habit.dataset.type=`${habits[habits.length-1].type}`
-            current_habit.className=`Habits dragbox`
-            todo.appendChild(current_habit)
+            current_habit.className=`Habits`
+            current_habit_container.dataset.pos="todo"
+            habits_left_progress_container.id=`${habits[habits.length-1].name}_left_progress_container`
+
+            //Delete button 
+            const del=document.createElement("img")
+            del.src="./Pi7_bin.png"
+            del.className=".delete"
+            del.id=`${habits[habits.length-1].name}_delete`
+
+            current_habit_container.appendChild(current_habit)
+            current_habit_container.appendChild(del)
+            todo.appendChild(current_habit_container)
             //updating the total goals count every time a habit is created
             total_todays_goals+=1;
             goals_numbers.innerHTML=`${completed_todays_goals}`+"/"+`${total_todays_goals}`
@@ -444,8 +476,38 @@ document.querySelector(".submit-container").addEventListener("click",
 
 right.addEventListener('click',
         (e)=>{
+             if(e.target.classList.contains("delete")){
+                if(confirm("Are you sure you want to delete?")){
+                    //deleting the container 
+                    const habits_id=e.target.id
+                    console.log(habits_id)
+                    const habits_name=habits_id.replace("_delete","");
+                    console.log(habits_name)
+                    const habits_del_item=habits_name+"_habit_container"
+                    console.log(habits_del_item)
+                    const del_habit=document.getElementById(`${habits_del_item}`)
+                    console.log(del_habit)
+                    const habits_left_del_item=habits_name+"_left_progress_container"
+                    const del_left_habit=document.getElementById(`${habits_left_del_item}`)
+                    console.log(del_left_habit)
+
+                    //deleting 
+                    del_habit.remove()
+                    del_left_habit.remove()
+
+                    for(let i=0;i<habits.length;i++){
+                        if(habits_name===habits[i].name){
+                            console.log(habits)
+                            habits.splice(i,1)
+                            console.log(habits)
+                            localStorage.setItem('habits',JSON.stringify(habits));
+                        }
+                    }
+                }
+            }
             if(!e.target.classList.contains("Habits")) return;
             selectedHabit=e.target;
+           
             console.log(selectedHabit, "here");
             
             console.log(e.target.id,"1")
